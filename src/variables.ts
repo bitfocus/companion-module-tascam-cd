@@ -12,6 +12,7 @@ export type VariablesSchema = {
 	errorStatus: string
 	cautionStatus: string
 	deviceStatus: string
+	inputSource: string
 }
 
 export function UpdateVariableDefinitions(self: TascamCdInstance): void {
@@ -22,6 +23,7 @@ export function UpdateVariableDefinitions(self: TascamCdInstance): void {
 		errorStatus: { name: 'Error Status' },
 		cautionStatus: { name: 'Caution Status' },
 		deviceStatus: { name: 'Device Status' },
+		inputSource: { name: 'Input Source' },
 	}
 	self.setVariableDefinitions(variables)
 }
@@ -35,5 +37,6 @@ export function unknownVariables(): VariablesSchema {
 		errorStatus: UNKNOWN,
 		cautionStatus: UNKNOWN,
 		deviceStatus: UNKNOWN,
+		inputSource: UNKNOWN,
 	}
 }

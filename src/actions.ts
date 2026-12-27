@@ -48,7 +48,7 @@ import {
 	type SyncRecMode,
 	type TrackTimeMode,
 } from './choices.js'
-import { cmd, SENSE } from './consts.js'
+import { cmd, INPUT_SENSE, SENSE } from './consts.js'
 import { choiceValue } from './utils.js'
 
 /**
@@ -188,8 +188,9 @@ function modeAction<TMode extends string>(
 		callback: async ({ options }, { signal }) => {
 			const mode = choiceValue(spec.choices, options.mode, label)
 			// Both are queued before either is awaited, so they go in this order
-			const sent = [self.sendCommand(spec.command + mode, signal)]
-			if (spec.sense !== undefined) sent.push(self.sendCommand(spec.sense, signal))
+			const command = spec.command + mode
+			const sent = [self.sendCommand(command, signal)]
+			if (spec.sense !== undefined && spec.sense !== command) sent.push(self.sendCommand(spec.sense, signal))
 			await Promise.all(sent)
 		},
 	}
@@ -474,7 +475,7 @@ export function UpdateActions(self: TascamCdInstance): void {
 			command: cmd.inputSelect,
 			choices: INPUT_MODES,
 			default: INPUT_MODES[0].id,
-			sense: cmd.inputSelect + SENSE,
+			sense: INPUT_SENSE,
 		}),
 	}
 	self.setActionDefinitions(actions)

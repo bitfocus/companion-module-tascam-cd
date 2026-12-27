@@ -13,6 +13,7 @@ export type RecorderFields = {
 	/** As the ids of CAUTIONS */
 	caution: string | undefined
 	device: string | undefined
+	input: string | undefined
 	playArea: string | undefined
 	/** End of media */
 	eom: boolean
@@ -31,6 +32,7 @@ function unknownState(): RecorderFields {
 		error: undefined,
 		caution: undefined,
 		device: undefined,
+		input: undefined,
 		playArea: undefined,
 		eom: false,
 		trackNumber: undefined,

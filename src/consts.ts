@@ -89,6 +89,9 @@ export const cmd = {
 /** The parameter that asks a select command for the current setting rather than changing it */
 export const SENSE = 'FF'
 
+/** INPUT SELECT reserves data 5/6 for '00', with Sense in data 7/8. */
+export const INPUT_SENSE = cmd.inputSelect + '00' + SENSE
+
 /** Reply codes: the two characters after {@link SOM} */
 export const resp = {
 	keepAlive: 'FA',
@@ -168,6 +171,7 @@ export const cmdOnLogin: readonly string[] = [
 	cmd.incrPlaySelect + SENSE,
 	cmd.remoteLocalModeSelect + SENSE,
 	cmd.playModeSense,
+	INPUT_SENSE,
 	cmd.playAreaSelect + SENSE,
 ]
 

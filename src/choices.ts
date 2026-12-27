@@ -198,15 +198,15 @@ export const MEDIA_FORMAT_MODES = [
 ] as const satisfies Choices
 export type MediaFormatMode = ChoiceId<typeof MEDIA_FORMAT_MODES>
 
-/** Sense is '00FF' rather than 'FF', as saved on existing buttons. The action follows every selection with 'FF' */
-export const INPUT_MODES = [
+export const INPUT_STATES = [
 	{ id: '000000', label: 'ANALOG BALANCED' },
 	{ id: '000001', label: 'ANALOG UNBALANCED' },
 	{ id: '000100', label: 'DIGITAL XLR' },
 	{ id: '000101', label: 'DIGITAL COAXIAL' },
 	{ id: '000200', label: 'IF-DA2(DANTE)' },
-	{ id: '00FF', label: 'Sense' },
 ] as const satisfies Choices
+export type InputState = ChoiceId<typeof INPUT_STATES>
+export const INPUT_MODES = [...INPUT_STATES, { id: '00FF', label: 'Sense' }] as const satisfies Choices
 export type InputMode = ChoiceId<typeof INPUT_MODES>
 
 export const MECHA_STATUSES = [

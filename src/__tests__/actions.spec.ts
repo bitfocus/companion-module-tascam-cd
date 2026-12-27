@@ -44,6 +44,7 @@ describe('actions', () => {
 		await runAction(defs, ActionId.RepeatMode, { mode: '01' })
 		await runAction(defs, ActionId.DeviceSelect, { mode: '10' })
 		await runAction(defs, ActionId.PlayMode, { mode: '06' })
+		await runAction(defs, ActionId.InputSelect, { mode: '000101' })
 		expect(fake.sendCommand.mock.calls.map(([command]) => command)).toEqual([
 			'3701',
 			'37FF',
@@ -51,7 +52,15 @@ describe('actions', () => {
 			'7F01FF',
 			'4D06',
 			'4E',
+			'7F1210000101',
+			'7F121000FF',
 		])
+	})
+
+	it('sends just one query when Input Select is set to Sense', async () => {
+		const fake = fakeInstance()
+		await runAction(actionDefinitions(fake), ActionId.InputSelect, { mode: '00FF' })
+		expect(fake.sendCommand).toHaveBeenCalledExactlyOnceWith('7F121000FF', expect.any(AbortSignal))
 	})
 
 	it('send nothing for a mode that is not one of the choices, as an expression can give', async () => {

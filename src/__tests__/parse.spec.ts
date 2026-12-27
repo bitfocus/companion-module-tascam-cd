@@ -12,6 +12,7 @@ describe('parseReply', () => {
 		expect(parseReply('0D011')).toEqual({ type: 'mechaStatus', value: '11' })
 		expect(parseReply('0FF0110')).toEqual({ type: 'device', value: '10' })
 		expect(parseReply('0FF07CF02')).toEqual({ type: 'playArea', value: '02' })
+		expect(parseReply('0FF1290000100')).toEqual({ type: 'input', value: '000100' })
 	})
 
 	it('reads a track number with its pairs of digits swapped, and end of media', () => {
@@ -59,8 +60,9 @@ describe('parseReply', () => {
 	it('tells replies it has no use for from ones it does not know', () => {
 		expect(parseReply('0A003')).toEqual({ type: 'ignored', code: 'A0' })
 		expect(parseReply('0F5')).toEqual({ type: 'ignored', code: 'F5' })
-		expect(parseReply('0FF1290000100')).toEqual({ type: 'ignored', code: 'FF1290' })
+		expect(parseReply('0FF1090')).toEqual({ type: 'ignored', code: 'FF1090' })
 		expect(parseReply('0C1')).toEqual({ type: 'unknown', text: '0C1' })
+		expect(parseReply('0FF129000')).toEqual({ type: 'unknown', text: '0FF129000' })
 		expect(parseReply('0FF9999')).toEqual({ type: 'unknown', text: '0FF9999' })
 		expect(parseReply('hello')).toEqual({ type: 'unknown', text: 'hello' })
 	})
