@@ -11,6 +11,7 @@ import {
 	DEVICES,
 	ERRORS,
 	INCR_PLAY_STATES,
+	INPUT_STATES,
 	MECHA_STATUSES,
 	PLAY_AREA_STATES,
 	PLAY_MODE_STATES,
@@ -20,6 +21,7 @@ import {
 	type Device,
 	type ErrorCode,
 	type IncrPlayState,
+	type InputState,
 	type MechaStatus,
 	type PlayAreaState,
 	type PlayModeState,
@@ -49,6 +51,7 @@ export enum FeedbackId {
 	Error = 'error',
 	Caution = 'caution',
 	DeviceSelect = 'deviceSelect',
+	InputSelect = 'inputSelect',
 	PlayArea = 'playArea',
 	Eom = 'eom',
 }
@@ -68,6 +71,7 @@ export type FeedbackSchema = {
 	[FeedbackId.Error]: StateFeedback<'error', ErrorCode>
 	[FeedbackId.Caution]: StateFeedback<'caution', CautionCode>
 	[FeedbackId.DeviceSelect]: StateFeedback<'device', Device>
+	[FeedbackId.InputSelect]: StateFeedback<'input', InputState>
 	[FeedbackId.PlayArea]: StateFeedback<'playArea', PlayAreaState>
 	[FeedbackId.Eom]: { type: 'boolean'; options: Record<string, never> }
 }
@@ -178,6 +182,14 @@ export function UpdateFeedbacks(self: TascamCdInstance): void {
 			choices: DEVICES,
 			default: DEVICES[0].id,
 			field: 'device',
+		}),
+		[FeedbackId.InputSelect]: stateFeedback(self, {
+			name: 'Input Select',
+			id: 'input',
+			label: 'Input',
+			choices: INPUT_STATES,
+			default: INPUT_STATES[0].id,
+			field: 'input',
 		}),
 		[FeedbackId.PlayArea]: stateFeedback(self, {
 			name: 'Play Area',

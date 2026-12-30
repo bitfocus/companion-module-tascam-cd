@@ -12,8 +12,8 @@ import { UpdateActions, type ActionSchema } from './actions.js'
 import { FeedbackId, UpdateFeedbacks, type FeedbackSchema } from './feedbacks.js'
 import { unknownVariables, UpdateVariableDefinitions, type VariablesSchema } from './variables.js'
 import { UpdatePresets } from './presets.js'
-import { CAUTIONS, DEVICES, ERRORS, MECHA_STATUSES, type TrackTimeMode } from './choices.js'
-import { cmd, cmdOnKeepAlive, cmdOnLogin } from './consts.js'
+import { CAUTIONS, DEVICES, ERRORS, INPUT_STATES, MECHA_STATUSES, type TrackTimeMode } from './choices.js'
+import { cmd, cmdOnKeepAlive, cmdOnLogin, INPUT_SENSE } from './consts.js'
 import { RecorderConnection, type ConnectionTiming } from './connection.js'
 import { parseReply, type ParsedReply } from './parse.js'
 import { RecorderState, type RecorderFields } from './recorder.js'
@@ -100,7 +100,12 @@ export default class TascamCdInstance extends InstanceBase<ModuleTypes> {
 			port,
 			password,
 			log: (level, message) => this.log(level, message),
-			pollCommands: () => [...cmdOnKeepAlive, cmd.currentTrackTimeSense + trackTimeMode(this.config)],
+			pollCommands: () => {
+				const commands = [...cmdOnKeepAlive, cmd.currentTrackTimeSense + trackTimeMode(this.config)]
+				// Only poll units that answered INPUT SELECT.
+				if (this.recorder.get('input') !== undefined) commands.push(INPUT_SENSE)
+				return commands
+			},
 			timing: this.timing,
 		})
 		connection.on('status', (status, message) => this.updateStatus(status, message))
@@ -166,6 +171,11 @@ export default class TascamCdInstance extends InstanceBase<ModuleTypes> {
 			case 'device':
 				if (this.#set('device', reply.value, FeedbackId.DeviceSelect)) {
 					this.setVariableValues({ deviceStatus: choiceLabel(DEVICES, reply.value) ?? `Unknown (${reply.value})` })
+				}
+				break
+			case 'input':
+				if (this.#set('input', reply.value, FeedbackId.InputSelect)) {
+					this.setVariableValues({ inputSource: choiceLabel(INPUT_STATES, reply.value) ?? `Unknown (${reply.value})` })
 				}
 				break
 			case 'trackNo':

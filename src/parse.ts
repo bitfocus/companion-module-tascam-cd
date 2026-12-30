@@ -25,6 +25,7 @@ export type ParsedReply =
 	/** code is as the ids of CAUTIONS */
 	| { type: 'caution'; code: string }
 	| { type: 'device'; value: string }
+	| { type: 'input'; value: string }
 	| { type: 'playArea'; value: string }
 	/** A reply the module recognises but has no use for */
 	| { type: 'ignored'; code: string }
@@ -83,7 +84,10 @@ const IGNORED: ReadonlySet<string> = new Set<string>([
 
 const IGNORED_VENDOR: ReadonlySet<string> = new Set<string>(
 	Object.values(vendorResp).filter(
-		(code) => code !== vendorResp.deviceSelectReturn && code !== vendorResp.playAreaSelectReturn,
+		(code) =>
+			code !== vendorResp.deviceSelectReturn &&
+			code !== vendorResp.playAreaSelectReturn &&
+			code !== vendorResp.inputSelectReturn,
 	),
 )
 
@@ -148,6 +152,7 @@ function parseVendorReply(reply: string): ParsedReply {
 		return { type: 'device', value: reply.slice(5, 7) }
 	}
 	if (command === vendorResp.playAreaSelectReturn) return { type: 'playArea', value: reply.slice(7, 9) }
+	if (command === vendorResp.inputSelectReturn && reply.length === 13) return { type: 'input', value: reply.slice(7) }
 	if (IGNORED_VENDOR.has(command)) return { type: 'ignored', code: command }
 	return { type: 'unknown', text: reply }
 }

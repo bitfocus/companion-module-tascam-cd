@@ -28,6 +28,7 @@ export class FakeRecorder {
 	device = '11'
 	repeat = '00'
 	playArea = '00'
+	input: string | undefined = '000100'
 	track = 1
 	eom = false
 	/** Total minutes and seconds of the current track time */
@@ -148,6 +149,8 @@ export class FakeRecorder {
 			const area = command.slice(6)
 			if (area !== 'FF') this.playArea = area
 			reply('FF07CF' + this.playArea)
+		} else if (command === '7F121000FF' && this.input !== undefined) {
+			reply('FF1290' + this.input)
 		}
 	}
 }

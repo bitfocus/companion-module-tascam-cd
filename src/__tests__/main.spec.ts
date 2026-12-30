@@ -78,6 +78,7 @@ describe('logging in', () => {
 		expect(variables(context)).toMatchObject({
 			playState: 'Stop',
 			deviceStatus: 'CD',
+			inputSource: 'DIGITAL XLR',
 			trackNo: 1,
 			errorStatus: 'No Error',
 			cautionStatus: 'No Caution',
@@ -140,12 +141,32 @@ describe('logging in', () => {
 })
 
 describe('polling', () => {
-	it('asks for the mecha status, track number and the configured track time', async () => {
+	it('asks for the mecha status, track number, input and the configured track time', async () => {
 		await started({ currentTrackTimeMode: '02' })
 		const before = fake.commands(1).length
 		await sleep(TIMING.pollInterval * 3)
 		const polled = fake.commands(1).slice(before)
-		expect(new Set(polled)).toEqual(new Set(['50', '55', '5802']))
+		expect(new Set(polled)).toEqual(new Set(['50', '55', '5802', '7F121000FF']))
+	})
+
+	it('updates the input variable and feedback when the source changes on the unit', async () => {
+		const { context } = await started()
+		const defs = definedFeedbacks(context)
+		expect(checkFeedback(defs, FeedbackId.InputSelect, { input: '000100' })).toBe(true)
+		context.checkFeedbacks.mockClear()
+		fake.input = '000001'
+		await vi.waitFor(() => expect(variables(context).inputSource).toBe('ANALOG UNBALANCED'))
+		expect(context.checkFeedbacks).toHaveBeenCalledWith([FeedbackId.InputSelect])
+		expect(checkFeedback(defs, FeedbackId.InputSelect, { input: '000100' })).toBe(false)
+		expect(checkFeedback(defs, FeedbackId.InputSelect, { input: '000001' })).toBe(true)
+	})
+
+	it('does not keep asking a unit that never reports its input', async () => {
+		fake.input = undefined
+		const { context } = await started()
+		await sleep(TIMING.pollInterval * 3)
+		expect(fake.commands(1).filter((c) => c === '7F121000FF')).toHaveLength(1)
+		expect(variables(context).inputSource).toBe('unknown')
 	})
 
 	it('updates feedbacks and variables only when what the unit reports changes', async () => {
@@ -238,7 +259,8 @@ describe('the connection', () => {
 		await vi.waitFor(() => expect(instance.recorder.get('device')).toBeUndefined())
 		expect(context.checkAllFeedbacks).toHaveBeenCalled()
 		expect(checkFeedback(defs, FeedbackId.DeviceSelect, { device: '11' })).toBe(false)
-		expect(variables(context)).toMatchObject({ deviceStatus: 'unknown', playState: 'unknown' })
+		expect(checkFeedback(defs, FeedbackId.InputSelect, { input: '000100' })).toBe(false)
+		expect(variables(context)).toMatchObject({ deviceStatus: 'unknown', playState: 'unknown', inputSource: 'unknown' })
 		await vi.waitFor(() => expect(fake.connections).toBe(2), { timeout: 2000 })
 		await vi.waitFor(() => expect(instance.recorder.get('device')).toBe('11'))
 		expect(fake.lines(2).slice(0, 2)).toEqual(['  ', 'SS-CDR250N'])

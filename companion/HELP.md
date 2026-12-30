@@ -157,6 +157,7 @@ INPUT SELECT sets the input source select of the controlled device.
 - **Error Status**
 - **Caution Status**
 - **Device Status**
+- **Input Source** (the selected recording input, or `unknown` until the unit reports it)
 
 ## Feedbacks
 
@@ -165,6 +166,7 @@ INPUT SELECT sets the input source select of the controlled device.
 - **End of Media**
 - **Error State**
 - **Incremental Play**
+- **Input Select** (true when the chosen input is selected on the unit)
 - **Mecha Status**
 - **Play Area**
 - **Play Mode**
