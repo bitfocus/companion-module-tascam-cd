@@ -1,5 +1,6 @@
-import { type SomeCompanionConfigField } from '@companion-module/base'
+import type { CompanionStaticConfigFields } from '@companion-module/base'
 import { TRACK_TIME_MODES, type TrackTimeMode } from './choices.js'
+import type { ModuleTypes } from './main.js'
 
 export const DEFAULT_PORT = 23
 export const DEFAULT_PASSWORD = 'SS-CDR250N'
@@ -26,45 +27,39 @@ export type ModuleSecrets = {
 	password: string
 }
 
-export function GetConfigFields(): SomeCompanionConfigField[] {
-	return [
-		{
-			type: 'textinput',
-			id: 'host',
-			label: 'Device IP',
-			width: 12,
-			minLength: 1,
-		},
-		{
-			type: 'number',
-			id: 'port',
-			label: 'Port',
-			width: 6,
-			min: 1,
-			max: 65535,
-			default: DEFAULT_PORT,
-			tooltip: 'Port is not configurable on unit, only change in advanced configurations',
-		},
-		{
-			type: 'secret-text',
-			id: 'password',
-			label: 'Password',
-			width: 6,
-			default: DEFAULT_PASSWORD,
-			regex: `/^.{0,${PASSWORD_MAX_LENGTH}}$/`,
-			tooltip: 'Defaults to model name: SS-CDR250N / SS-R250N. Leave empty if the unit has no password',
-		},
-		{
-			type: 'dropdown',
-			id: 'currentTrackTimeMode',
-			label: 'Track Time',
-			width: 6,
-			choices: [...TRACK_TIME_MODES],
-			default: TRACK_TIME_MODES[0].id,
-			tooltip: 'The time the Track Time variable shows. The Current Track Time Sense action changes this too',
-		},
-	]
-}
+export const ConfigFields: CompanionStaticConfigFields<ModuleTypes> = [
+	{
+		type: 'textinput',
+		id: 'host',
+		label: 'Device IP',
+		minLength: 1,
+	},
+	{
+		type: 'number',
+		id: 'port',
+		label: 'Port',
+		min: 1,
+		max: 65535,
+		default: DEFAULT_PORT,
+		tooltip: 'Port is not configurable on unit, only change in advanced configurations',
+	},
+	{
+		type: 'secret-text',
+		id: 'password',
+		label: 'Password',
+		default: DEFAULT_PASSWORD,
+		regex: `/^.{0,${PASSWORD_MAX_LENGTH}}$/`,
+		tooltip: 'Defaults to model name: SS-CDR250N / SS-R250N. Leave empty if the unit has no password',
+	},
+	{
+		type: 'dropdown',
+		id: 'currentTrackTimeMode',
+		label: 'Track Time',
+		choices: [...TRACK_TIME_MODES],
+		default: TRACK_TIME_MODES[0].id,
+		tooltip: 'The time the Track Time variable shows. The Current Track Time Sense action changes this too',
+	},
+]
 
 /** The port, or undefined if it is not one TCP can use. A saved config isn't checked against its field's min and max */
 export function validPort(port: unknown): number | undefined {

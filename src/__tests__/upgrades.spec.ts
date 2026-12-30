@@ -6,7 +6,7 @@ import type {
 } from '@companion-module/base'
 import { UpgradeScripts, numericActionOptionsApi2 } from '../upgrades.js'
 import { ActionId } from '../actions.js'
-import { GetConfigFields, type ModuleConfig, type ModuleSecrets } from '../config.js'
+import { ConfigFields, type ModuleConfig, type ModuleSecrets } from '../config.js'
 import { actionDefinitions, fakeInstance } from './fixtures.js'
 
 /**
@@ -148,6 +148,6 @@ describe('password to secret upgrade script', () => {
 	})
 
 	it('moves it to a field that is a secret now', () => {
-		expect(GetConfigFields().find((field) => field.id === 'password')?.type).toBe('secret-text')
+		expect(ConfigFields.find((field) => field.id === 'password')?.type).toBe('secret-text')
 	})
 })
