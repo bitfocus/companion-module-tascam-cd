@@ -1,6 +1,6 @@
-import { InstanceBase, InstanceStatus, type SomeCompanionConfigField } from '@companion-module/base'
+import { InstanceBase, InstanceStatus } from '@companion-module/base'
 import {
-	GetConfigFields,
+	ConfigFields,
 	loginPassword,
 	trackTimeMode,
 	validPort,
@@ -27,7 +27,7 @@ export type ModuleTypes = {
 	variables: VariablesSchema
 }
 
-export { UpgradeScripts }
+export { ConfigFields, UpgradeScripts }
 
 /** The error and caution codes meaning there is none */
 const NONE = '0-00'
@@ -59,10 +59,6 @@ export default class TascamCdInstance extends InstanceBase<ModuleTypes> {
 		this.log('debug', `destroy. ID: ${this.id}`)
 		this.#close()
 		this.updateStatus(InstanceStatus.Disconnected)
-	}
-
-	getConfigFields(): SomeCompanionConfigField[] {
-		return GetConfigFields()
 	}
 
 	/**
