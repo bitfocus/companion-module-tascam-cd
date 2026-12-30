@@ -1,4 +1,4 @@
-import { Regex, type SomeCompanionConfigField } from '@companion-module/base'
+import { type SomeCompanionConfigField } from '@companion-module/base'
 import { TRACK_TIME_MODES, type TrackTimeMode } from './choices.js'
 
 export const DEFAULT_PORT = 23
@@ -33,7 +33,7 @@ export function GetConfigFields(): SomeCompanionConfigField[] {
 			id: 'host',
 			label: 'Device IP',
 			width: 12,
-			regex: Regex.HOSTNAME,
+			minLength: 1,
 		},
 		{
 			type: 'number',
